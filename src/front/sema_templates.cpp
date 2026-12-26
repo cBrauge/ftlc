@@ -2855,7 +2855,10 @@ void Parser::type_key_to(Type* t, String& k) {
         type_key_to(plain.kind == TypeKind::Long ? plain.base : &plain, k);
         return;
     }
-    if (c_enum_keys_ && (t->is_enum || t->kind == TypeKind::UInt) && !t->chr) [[unlikely]]
+    // Mixed C/C++ dispatcher matching may collapse integer-compatible C enums.
+    // A C++ enum class cannot implicitly bind to a callback expecting an integer.
+    if (c_enum_keys_ && (t->is_enum || t->kind == TypeKind::UInt) && !t->chr &&
+        !(t->is_enum && enum_is(t, &EnumDef::user_scoped))) [[unlikely]]
         if (const char* s = t->kind == TypeKind::Int || t->kind == TypeKind::UInt ? "int" : Types::scalar_str(t)) {
             k += s;
             return;
