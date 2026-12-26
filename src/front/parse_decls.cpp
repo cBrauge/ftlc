@@ -568,6 +568,8 @@ DeclSpec Parser::decl_spec_impl(Type* base) {
     SrcLoc complex_at{};
     int qual_ns = -1;
     auto skip_qualifier = [&] {
+        // qual_chain already consumed the entire namespace prefix. Resolve the type there.
+        if (qual_ns != qual_none) return false;
         usize qe;
         int q = qual_chain(0, &qe);
         if (q == -1) return false;
