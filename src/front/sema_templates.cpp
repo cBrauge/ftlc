@@ -1468,6 +1468,11 @@ bool Parser::member_specialization() {
                 ok = d.type(unref(m->pattern->params[i]), decl_arg(m->pattern->params[i], pts[i]));
             int fit = ok ? ref_cv_fit(m->pattern->params, pts) : -1;
             if (fit < best || (!ret_ok && pts.empty())) continue;
+            // A trailing template parameter pack may deduce an empty sequence.
+            if (!m->params.empty() && m->params.back().is_pack && !d.bound.back()) {
+                d.bound.pop_back();
+                d.out.pop_back();
+            }
             if (std::ranges::all_of(d.bound, [](bool b) { return b; }))
                 if (!pick || fit > best || more_specialized(pick, m, want, want, 0, 0) <= 0)
                     pick = m, args = d.out, best = fit;
