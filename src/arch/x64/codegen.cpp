@@ -3728,6 +3728,7 @@ class FuncGen : public FuncAlloc<FuncGen> {
                     fatal("the syscall instruction is not available on Windows (in {})", codegen_fn);
                 a_.syscall();
                 return;
+            case AsmOp::Cntvct:
             case AsmOp::Isb:
             case AsmOp::Nop:
             case AsmOp::ConstantP:

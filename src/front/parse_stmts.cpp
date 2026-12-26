@@ -317,7 +317,11 @@ Stmt* Parser::asm_stmt(SrcLoc loc) {
     }
     while (!t.empty() && t.back() == ' ') t.pop_back();
     ascii_lower(t);
-    bool known = target_is_x64 || t.empty();
+    // Only accept a single 64-bit register output. Keep other system register reads unsupported.
+    const bool counter = arch_info.arch == Arch::A64 && (t == "mrs %0,cntvct_el0" || t == "mrs %x0,cntvct_el0")
+        && ins.empty() && clobbers.empty() && labels.empty() && outs.size() == 1 && outs[0].con == "=r"
+        && outs[0].e->ty->is_integer() && outs[0].e->ty->size == 8;
+    bool known = target_is_x64 || t.empty() || counter;
     if constexpr (arch_info.arch == Arch::A64)
         for (auto [a64, x64] : {Pair<StringView, StringView>{"brk", "ud2"}, {".inst 0xd4200000", "ud2"}, {"nop", "nop"},
                                 {"yield", "pause"}, {"isb", "isb"}, {"isb sy", "isb"}, {"dmb ish", "mfence"},
@@ -373,6 +377,7 @@ Stmt* Parser::asm_stmt(SrcLoc loc) {
         return e;
     };
     auto stmt_of = [&](Expr* e) { return expr_stmt(cast(e, void_type), loc); };
+    if (counter) return stmt_of(assign(outs[0].e, cast(op(AsmOp::Cntvct, {}), outs[0].e->ty)));
     auto store_outputs = [&](Expr* seq, const Vec<Pair<String, Pair<Var*, int>>>& parts) {
         for (const Operand& o : outs) {
             String r = reg_of(o);
