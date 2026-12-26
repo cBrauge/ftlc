@@ -4053,7 +4053,7 @@ Vec<Func*> Parser::ref_qual_viable(const Vec<Func*>& cands, const Expr* obj, boo
     bool rv = false;
     for (const Expr* o = obj;;) {
         const Expr* last = comma_last(o);
-        if (o->xvalue || last->xvalue || !lvalue_like(o) || (last->kind == ExprKind::Var && last->var->prvalue)) {
+        if (o->xvalue || last->xvalue || !lvalue_like(last) || (last->kind == ExprKind::Var && last->var->prvalue)) {
             rv = true;
             break;
         }
